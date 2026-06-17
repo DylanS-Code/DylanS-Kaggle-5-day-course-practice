@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="A premium release hub dashboard showing the latest BigQuery release notes, features, issues, and announcements, with integrated Twitter sharing.">
+    <meta name="author" content="Antigravity Release Hub">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Background glows -->
+    <div class="glow-bg glow-purple"></div>
+    <div class="glow-bg glow-blue"></div>
+
+    <div class="app-container">
+        <!-- Sidebar or Header -->
+        <header class="header-container">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database"></i>
+                    <span class="logo-badge">BQ</span>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery Release Hub</h1>
+                    <p class="subtitle">Real-time updates, features, and fixes from the BigQuery team</p>
+                </div>
+            </div>
+            
+            <div class="action-area">
+                <div class="last-updated-text" id="lastUpdated">Last updated: Never</div>
+                <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate refresh-icon" id="refreshIcon"></i>
+                    <span>Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search and Filter Panel -->
+        <section class="filter-panel card">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Search release notes by keyword (e.g. Gemini, UDFs, pricing)..." aria-label="Search updates">
+                <button id="clearSearchBtn" class="clear-btn" style="display: none;" title="Clear search">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="filters-row">
+                <div class="category-filters" id="categoryFilters">
+                    <button class="filter-pill active" data-category="all">
+                        <span class="pill-dot"></span> All Updates
+                    </button>
+                    <button class="filter-pill" data-category="Feature">
+                        <span class="pill-dot emerald"></span> Features
+                    </button>
+                    <button class="filter-pill" data-category="Announcement">
+                        <span class="pill-dot blue"></span> Announcements
+                    </button>
+                    <button class="filter-pill" data-category="Issue">
+                        <span class="pill-dot amber"></span> Issues
+                    </button>
+                    <button class="filter-pill" data-category="Breaking">
+                        <span class="pill-dot rose"></span> Breaking
+                    </button>
+                </div>
+                
+                <div class="sort-filter">
+                    <label for="sortOrder" class="sort-label">Sort by:</label>
+                    <div class="select-wrapper">
+                        <select id="sortOrder" class="sort-select" aria-label="Sort updates">
+                            <option value="desc">Newest First</option>
+                            <option value="asc">Oldest First</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <span id="resultsCount">Showing 0 updates</span>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="content-grid" id="updatesGrid">
+            <!-- Skeleton Loader State (shown by default) -->
+            <div class="skeleton-card card">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-body">
+                    <div class="skeleton-line full"></div>
+                    <div class="skeleton-line partial-80"></div>
+                    <div class="skeleton-line partial-60"></div>
+                </div>
+                <div class="skeleton-footer">
+                    <div class="skeleton-btn"></div>
+                </div>
+            </div>
+            <div class="skeleton-card card">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-body">
+                    <div class="skeleton-line full"></div>
+                    <div class="skeleton-line partial-80"></div>
+                    <div class="skeleton-line partial-60"></div>
+                </div>
+                <div class="skeleton-footer">
+                    <div class="skeleton-btn"></div>
+                </div>
+            </div>
+            <div class="skeleton-card card">
+                <div class="skeleton-header">
+                    <div class="skeleton-pill"></div>
+                    <div class="skeleton-date"></div>
+                </div>
+                <div class="skeleton-body">
+                    <div class="skeleton-line full"></div>
+                    <div class="skeleton-line partial-80"></div>
+                    <div class="skeleton-line partial-60"></div>
+                </div>
+                <div class="skeleton-footer">
+                    <div class="skeleton-btn"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter/X Share Drawer (Slides in from the right) -->
+    <div class="drawer-overlay" id="shareDrawerOverlay"></div>
+    <div class="share-drawer" id="shareDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+        <div class="drawer-header">
+            <h2 id="drawerTitle"><i class="fa-brands fa-x-twitter"></i> Compose Post</h2>
+            <button id="closeDrawerBtn" class="close-btn" aria-label="Close composer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <div class="drawer-body">
+            <!-- Selected Update Preview Card -->
+            <div class="drawer-update-preview">
+                <div class="preview-badge-row">
+                    <span class="preview-badge" id="previewBadge">Feature</span>
+                    <span class="preview-date" id="previewDate">June 16, 2026</span>
+                </div>
+                <div class="preview-text" id="previewTextContent">
+                    Select an update to preview its content here.
+                </div>
+            </div>
+
+            <!-- Tweet Editor -->
+            <div class="tweet-composer-card">
+                <div class="composer-profile">
+                    <div class="profile-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="composer-right">
+                        <span class="profile-name">Google Cloud Fan</span>
+                        <span class="profile-handle">@gcp_developer</span>
+                    </div>
+                </div>
+                
+                <div class="textarea-container">
+                    <textarea id="tweetTextarea" placeholder="What's happening?" aria-label="Tweet message"></textarea>
+                </div>
+                
+                <!-- Hashtags Options -->
+                <div class="hashtag-selector">
+                    <p class="tag-title">Click to add hashtags:</p>
+                    <div class="tags-container">
+                        <button class="hashtag-pill active" data-tag="#BigQuery">#BigQuery</button>
+                        <button class="hashtag-pill active" data-tag="#GCP">#GCP</button>
+                        <button class="hashtag-pill active" data-tag="#GoogleCloud">#GoogleCloud</button>
+                        <button class="hashtag-pill" data-tag="#DataAnalytics">#DataAnalytics</button>
+                        <button class="hashtag-pill" data-tag="#DataEngineering">#DataEngineering</button>
+                    </div>
+                </div>
+                
+                <div class="composer-footer">
+                    <div class="character-counter-group">
+                        <svg class="progress-ring" width="30" height="30">
+                            <circle class="progress-ring__circle-bg" stroke="#2a3b54" stroke-width="2.5" fill="transparent" r="11" cx="15" cy="15"/>
+                            <circle class="progress-ring__circle" stroke="#8a5cf5" stroke-width="2.5" fill="transparent" r="11" cx="15" cy="15"/>
+                        </svg>
+                        <span id="charCountLabel" class="char-count">280</span>
+                    </div>
+                    
+                    <button id="tweetBtn" class="btn btn-tweet">
+                        <i class="fa-brands fa-x-twitter"></i>
+                        <span>Post to X</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- App JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
